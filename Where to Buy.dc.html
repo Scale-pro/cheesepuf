@@ -165,20 +165,48 @@ class Component extends DCLogic {
     return 12742 * Math.asin(Math.sqrt(a));
   }
   fmtKm(d) { return d < 10 ? d.toFixed(1) : String(Math.round(d)); }
+  geoNominatim(q, bias) {
+    const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=au' + (bias ? '&viewbox=115.4,-31.4,116.3,-32.7' : '') + '&q=' + encodeURIComponent(q);
+    return fetch(url).then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(l => (l && l.length) ? { lat: parseFloat(l[0].lat), lng: parseFloat(l[0].lon) } : null);
+  }
+  geoPhoton(q) {
+    const url = 'https://photon.komoot.io/api/?limit=5&lat=-31.95&lon=115.86&q=' + encodeURIComponent(q);
+    return fetch(url).then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(j => {
+        const f = ((j && j.features) || []).find(x => x.properties && x.properties.countrycode === 'AU' && x.geometry && x.geometry.coordinates);
+        return f ? { lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0] } : null;
+      });
+  }
+  geocode(raw) {
+    // Clean up unit numbers ("5/12 Hay St", "Unit 5, 12 Hay St") and try several lookups, from exact to loose.
+    let c = raw.replace(/\b(unit|apt|apartment|flat|suite|shop|lot)\s*\w+\s*\/\s*(\d+)/ig, '$2').replace(/\b\d+\s*\/\s*(\d+)/, '$1').replace(/\b(unit|apt|apartment|flat|suite|shop|lot)\s*\w+\s*,\s*/ig, '').replace(/\s+/g, ' ').trim() || raw;
+    const wa = /\b(wa|western australia)\b/i.test(c) ? c : c + ', Western Australia';
+    const parts = c.split(',').map(x => x.trim()).filter(Boolean);
+    const loose = (parts.length > 1 ? parts.slice(1).join(', ') : c.replace(/^\d+\w*\s+/, '')) + ', Western Australia';
+    const tries = [
+      () => this.geoNominatim(wa, true), () => this.geoPhoton(wa), () => this.geoNominatim(c, false),
+      () => this.geoPhoton(c), () => this.geoNominatim(loose, true), () => this.geoPhoton(loose)
+    ];
+    let failed = 0, last = '';
+    const next = i => {
+      if (i >= tries.length) return Promise.resolve({ pos: null, failed, last });
+      return tries[i]().then(p => p ? { pos: p, failed, last } : next(i + 1))
+        .catch(err => { failed++; last = String(err && err.message || err); return next(i + 1); });
+    };
+    return next(0);
+  }
   findByAddress(e) {
     if (e && e.preventDefault) e.preventDefault();
     const raw = this.state.addr.trim();
     if (!raw) { this.setState({ nStatus: 'error', nMsg: 'Please type your address or suburb first.' }); return; }
     this.setState({ nStatus: 'loading', nMsg: '' });
-    const q = /\b(wa|western australia)\b/i.test(raw) ? raw : raw + ', Western Australia';
-    const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=au&viewbox=115.4,-31.4,116.3,-32.7&q=' + encodeURIComponent(q);
-    fetch(url, { headers: { Accept: 'application/json' } })
-      .then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
-      .then(list => {
-        if (!list || !list.length) { this.setState({ nStatus: 'error', nMsg: "We couldn't find that address. Try adding the suburb, e.g. \"12 Hay St, Perth\"." }); return; }
-        this.setState({ user: { lat: parseFloat(list[0].lat), lng: parseFloat(list[0].lon), label: raw }, nStatus: 'ok', nMsg: '' });
-      })
-      .catch(() => this.setState({ nStatus: 'error', nMsg: "We couldn't look up that address right now. Check your connection and try again, or use \"Use my location\"." }));
+    this.geocode(raw).then(r => {
+      if (r.pos) { this.setState({ user: { lat: r.pos.lat, lng: r.pos.lng, label: raw }, nStatus: 'ok', nMsg: '' }); return; }
+      this.setState({ nStatus: 'error', nMsg: r.failed >= 3
+        ? "We couldn't reach the address service (" + r.last + "). Please check your connection and try again, or use \"Use my location\"."
+        : "We couldn't find that address. Try the street and suburb, e.g. \"10 Hay St, Perth\", or just your suburb." });
+    });
   }
   useMyLocation() {
     if (!navigator.geolocation) { this.setState({ nStatus: 'error', nMsg: "Your browser can't share its location. Please type your address instead." }); return; }
