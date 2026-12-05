@@ -119,11 +119,7 @@ fbq('track', 'PageView');
 <sc-for list="{{ steps }}" as="st" hint-placeholder-count="4"><div style="display:flex;gap:16px;align-items:flex-start;background:#fff;border-radius:18px;padding:18px 20px"><div style="flex:none;width:40px;height:40px;border-radius:50%;background:#1f1f1f;color:#fff;display:flex;align-items:center;justify-content:center;font:800 17px 'Bricolage Grotesque',sans-serif">{{ st.n }}</div><div style="min-width:0"><div style="font-weight:700;font-size:17px">{{ st.t }}</div><div style="color:#666;font-size:15px;line-height:1.45;margin-top:2px">{{ st.d }}</div><div style="display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px"><sc-for list="{{ st.links }}" as="lk" hint-placeholder-count="2"><a href="{{ lk.href }}" style="font-weight:700;font-size:15px;color:#8a6a2f;word-break:break-all">{{ lk.text }}</a></sc-for></div></div></div></sc-for>
 </div></div></section>
 
-<footer class="cpk-footer" style="border-top:1px solid #ececec;padding:36px 5vw;display:flex;flex-wrap:wrap;gap:28px;justify-content:space-between;align-items:center">
-<div style="max-width:380px"><div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:22px;margin-bottom:6px">Stay in the loop</div><div style="line-height:1.5;color:#666">Hear first when new stores stock Cheese Puff King.</div></div>
-<form class="cpk-form" onSubmit="{{ subscribe }}" style="display:flex;gap:8px;flex-wrap:wrap"><input type="email" required placeholder="Your email" style="padding:14px 18px;border-radius:999px;border:1.5px solid #d6d6d6;font:500 16px 'Manrope',sans-serif;min-width:220px"></input><button style="background:#1f1f1f;color:#fff;border:none;padding:14px 26px;border-radius:999px;font:700 16px 'Manrope',sans-serif;cursor:pointer">{{ subLabel }}</button></form>
-<div class="cpk-contact" style="width:100%;font-size:14px;color:#8a8a8a;display:flex;flex-wrap:wrap;gap:6px 18px"><span>Perth, Australia</span><a href="mailto:info@cheesepuffking.com.au" style="color:inherit">info@cheesepuffking.com.au</a><a href="tel:+61461302014" style="color:inherit">+61 461 302 014</a></div>
-</footer>
+
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script>
