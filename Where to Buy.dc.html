@@ -34,6 +34,32 @@
 <div style="flex:1 1 340px;min-width:0;display:flex;justify-content:center"><div class="cpk-hero-img" style="position:relative;width:100%;max-width:460px;aspect-ratio:4/5;border-radius:28px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.18)"><img src="uploads/WhatsApp%20Image%202026-10-19%20at%2016.47.59.jpeg" alt="Stacked cheese puffs cut open to show gourmet fillings" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%"></img></div></div>
 </section>
 
+<section id="nearest" class="cpk-nearest" style="max-width:1280px;margin:0 auto;padding:8px 5vw 40px;scroll-margin-top:70px">
+<div style="background:#f5f5f4;border-radius:28px;padding:clamp(22px,4vw,44px);display:flex;flex-direction:column;gap:18px">
+<div><div style="font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#8a6a2f;margin-bottom:8px">Nearest store</div>
+<h2 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(28px,3.6vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px">Where can I buy Cheese Puff King near me?</h2>
+<p style="margin:0;font-size:17px;line-height:1.5;color:#4a4a4a">Type your address or suburb and we'll show the closest stockist.</p></div>
+<form onSubmit="{{ findAddr }}" style="display:flex;gap:10px;flex-wrap:wrap;align-items:stretch">
+<input value="{{ addr }}" onInput="{{ setAddr }}" placeholder="Your address or suburb, e.g. 10 Hay St, Perth" autocomplete="street-address" style="flex:1 1 280px;min-width:0;border:1.5px solid #d9d9d9;border-radius:999px;padding:15px 20px;font:500 16px 'Manrope',sans-serif;outline:none;background:#fff"></input>
+<button type="submit" style="background:#8a6a2f;color:#fff;border:none;padding:15px 26px;border-radius:999px;font:700 16px 'Manrope',sans-serif;cursor:pointer" style-hover="background:#5c4519">Find nearest</button>
+<button type="button" onClick="{{ useMyLocation }}" style="background:#fff;color:#1f1f1f;border:1.5px solid #1f1f1f;padding:14px 22px;border-radius:999px;font:700 15px 'Manrope',sans-serif;cursor:pointer" style-hover="background:#1f1f1f;color:#fff">📍 Use my location</button>
+</form>
+<div style="display:{{ nStatusShow }};font-weight:600;font-size:16px;color:{{ nStatusColor }}">{{ nStatusText }}</div>
+<div style="display:{{ nearestShow }}">
+<div class="cpk-near-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px">
+<sc-for list="{{ nearest }}" as="n" hint-placeholder-count="3">
+<div style="background:#fff;border:2px solid {{ n.bd }};border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="background:{{ n.rankBg }};color:#fff;font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px">{{ n.rank }}</span><span style="font-weight:800;font-size:18px;color:#1f1f1f">≈ {{ n.km }} km</span></div>
+<div><div style="font-weight:700;font-size:19px;line-height:1.2">{{ n.name }}</div><div style="color:#777;font-size:14px;margin-top:4px">📍 {{ n.suburb }}</div></div>
+<div style="display:flex;gap:8px;margin-top:auto"><a href="{{ n.directions }}" target="_blank" rel="noopener" style="flex:1;text-align:center;background:#8a6a2f;color:#fff;padding:12px 8px;border-radius:12px;font-weight:700;font-size:15px" style-hover="background:#5c4519;color:#fff">Directions from me ↗</a>
+<a href="{{ n.delivery }}" target="_blank" rel="noopener" style="display:{{ n.badge }};align-items:center;justify-content:center;border:1.5px solid #1f1f1f;color:#1f1f1f;padding:0 14px;border-radius:12px;font-weight:700;font-size:15px" style-hover="background:#1f1f1f;color:#fff">Order</a></div>
+</div>
+</sc-for>
+</div>
+<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:14px"><button type="button" onClick="{{ seeAll }}" style="background:none;border:none;padding:0;font:700 15px 'Manrope',sans-serif;color:#8a6a2f;cursor:pointer;text-decoration:underline">See all stores, sorted by distance ↓</button><button type="button" onClick="{{ clearLoc }}" style="background:none;border:none;padding:0;font:600 14px 'Manrope',sans-serif;color:#777;cursor:pointer;text-decoration:underline">Clear</button><span style="font-size:13px;color:#8a8a8a">Straight-line distance, approximate.</span></div>
+</div>
+</div></section>
+
 <section class="cpk-stocked" style="border-top:1px solid #ececec;border-bottom:1px solid #ececec;background:#fafafa;padding:22px 0;overflow:hidden">
 <div style="text-align:center;font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#8a8a8a;margin-bottom:14px">Stocked by</div>
 <div class="cpk-marquee" style="display:flex;width:max-content;gap:56px;animation:cpk-marquee 40s linear infinite;align-items:center">
@@ -61,7 +87,7 @@
 <span class="cpk-badge" style="display:{{ s.badge }};position:absolute;top:12px;left:12px;background:#1f1f1f;color:#fff;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px">🛵 Delivery</span>
 </div>
 <div class="cpk-body" style="padding:16px 18px 18px;display:flex;flex-direction:column;gap:14px;flex:1">
-<div><div class="cpk-name" style="font-weight:700;font-size:18px;line-height:1.2">{{ s.name }}</div><div style="color:#777;font-size:14px;margin-top:4px">📍 {{ s.suburb }}</div></div>
+<div><div class="cpk-name" style="font-weight:700;font-size:18px;line-height:1.2">{{ s.name }}</div><div style="color:#777;font-size:14px;margin-top:4px">📍 {{ s.where }}</div></div>
 <div class="cpk-btns" style="display:flex;gap:8px;margin-top:auto">
 <a href="{{ s.maps }}" target="_blank" rel="noopener" style="flex:1;text-align:center;background:#8a6a2f;color:#fff;padding:12px 8px;border-radius:12px;font-weight:700;font-size:15px" style-hover="background:#5c4519;color:#fff">Directions ↗</a>
 <a href="{{ s.delivery }}" target="_blank" rel="noopener" style="display:{{ s.badge }};align-items:center;justify-content:center;border:1.5px solid #1f1f1f;color:#1f1f1f;padding:0 14px;border-radius:12px;font-weight:700;font-size:15px" style-hover="background:#1f1f1f;color:#fff">Order</a>
@@ -96,7 +122,7 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { slide: 0, cat: 'All', query: '', del: false, sub: false };
+  state = { slide: 0, cat: 'All', query: '', del: false, sub: false, addr: '', user: null, nStatus: 'idle', nMsg: '' };
   stores = [
     ['IGA Nollamara','Nollamara','Grocery Stores'],['Naturally Fresh IGA Sackville','Perth','Grocery Stores'],['IGA Kalamunda','Kalamunda','Grocery Stores'],['IGA Tucker Fresh Piara Waters','Piara Waters','Grocery Stores'],['Old Bridge Cellars Como','Como','Grocery Stores'],['Old Bridge Cellars North Fremantle','North Fremantle','Grocery Stores'],['Free Foods','Atwell','Grocery Stores'],['Foodies IGA The Downs','Wembley Downs','Grocery Stores'],['Foodies Market IGA Alkimos','Alkimos','Grocery Stores'],["Farmer Jack's Butler",'Butler','Grocery Stores'],["Farmer Jack's Currambine",'Currambine','Grocery Stores'],["Farmer Jack's Landsdale",'Landsdale','Grocery Stores'],["Farmer Jack's Gwelup",'Gwelup','Grocery Stores'],["Farmer Jack's Woodlands",'Woodlands','Grocery Stores'],["Farmer Jack's Como",'Como','Grocery Stores'],['IGA Rivervale','Rivervale','Grocery Stores'],
     ['Mug Acai Malaga Market','Malaga','Cafés'],['Canteen 1905','Perth','Cafés'],
@@ -108,28 +134,101 @@ class Component extends DCLogic {
   // Delivery URLs by store name; unlisted stores show no delivery button.
   deliveryLinks = { "Mug Acai Malaga Market": '#', 'Canteen 1905': '#', 'Uai Mate': '#', 'Celtic Bistro': '#' };
   
+  // Approximate store locations (suburb / shopping-centre level, roughly 1-2 km), only used to rank the nearest store.
+  // Naturally Fresh IGA Sackville and Uai Mate (food truck) have no fixed location yet, so they are left out of the ranking.
+  coords = {
+    "IGA Nollamara": [-31.8715, 115.8383],
+    "IGA Kalamunda": [-31.9741, 116.058],
+    "IGA Tucker Fresh Piara Waters": [-32.1305, 115.9055],
+    "Old Bridge Cellars Como": [-32.0065, 115.8645],
+    "Old Bridge Cellars North Fremantle": [-32.0275, 115.7545],
+    "Free Foods": [-32.1503, 115.8603],
+    "Foodies IGA The Downs": [-31.9246, 115.7878],
+    "Foodies Market IGA Alkimos": [-31.6103, 115.6967],
+    "Farmer Jack's Butler": [-31.6338, 115.717],
+    "Farmer Jack's Currambine": [-31.714, 115.768],
+    "Farmer Jack's Landsdale": [-31.81, 115.86],
+    "Farmer Jack's Gwelup": [-31.8765, 115.785],
+    "Farmer Jack's Woodlands": [-31.897, 115.794],
+    "Farmer Jack's Como": [-32.003, 115.862],
+    "IGA Rivervale": [-31.963, 115.904],
+    "Mug Acai Malaga Market": [-31.8627, 115.8996],
+    "Canteen 1905": [-31.949, 115.84],
+    "Celtic Bistro": [-31.949, 115.84]
+  };
+  storeQuery(name, suburb) { return this.addresses[name] ? name + ', ' + this.addresses[name] + ' Australia' : name + ' ' + suburb + ' WA Australia'; }
+  distTo(name) {
+    const u = this.state.user, c = this.coords[name];
+    if (!u || !c) return null;
+    const r = Math.PI / 180, dLat = (c[0] - u.lat) * r, dLng = (c[1] - u.lng) * r;
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(u.lat * r) * Math.cos(c[0] * r) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 12742 * Math.asin(Math.sqrt(a));
+  }
+  fmtKm(d) { return d < 10 ? d.toFixed(1) : String(Math.round(d)); }
+  findByAddress(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const raw = this.state.addr.trim();
+    if (!raw) { this.setState({ nStatus: 'error', nMsg: 'Please type your address or suburb first.' }); return; }
+    this.setState({ nStatus: 'loading', nMsg: '' });
+    const q = /\b(wa|western australia)\b/i.test(raw) ? raw : raw + ', Western Australia';
+    const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=au&viewbox=115.4,-31.4,116.3,-32.7&q=' + encodeURIComponent(q);
+    fetch(url, { headers: { Accept: 'application/json' } })
+      .then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(list => {
+        if (!list || !list.length) { this.setState({ nStatus: 'error', nMsg: "We couldn't find that address. Try adding the suburb, e.g. \"12 Hay St, Perth\"." }); return; }
+        this.setState({ user: { lat: parseFloat(list[0].lat), lng: parseFloat(list[0].lon), label: raw }, nStatus: 'ok', nMsg: '' });
+      })
+      .catch(() => this.setState({ nStatus: 'error', nMsg: "We couldn't look up that address right now. Check your connection and try again, or use \"Use my location\"." }));
+  }
+  useMyLocation() {
+    if (!navigator.geolocation) { this.setState({ nStatus: 'error', nMsg: "Your browser can't share its location. Please type your address instead." }); return; }
+    this.setState({ nStatus: 'loading', nMsg: '' });
+    navigator.geolocation.getCurrentPosition(
+      p => this.setState({ user: { lat: p.coords.latitude, lng: p.coords.longitude, label: 'your location' }, nStatus: 'ok', nMsg: '' }),
+      () => this.setState({ nStatus: 'error', nMsg: "We couldn't get your location. Please allow location access or type your address instead." }),
+      { timeout: 10000, maximumAge: 60000 });
+  }
+  finderVals(all) {
+    const { user, addr, nStatus, nMsg } = this.state;
+    const near = user ? all.filter(s => s.dist != null).sort((a, b) => a.dist - b.dist).slice(0, 3) : [];
+    const far = near.length && near[0].dist > 60;
+    const text = nStatus === 'loading' ? 'Looking up your address…' : nStatus === 'error' ? nMsg
+      : near.length ? (far ? "That's outside Perth, but these are the closest stockists:" : 'Closest to ' + user.label + ':') : '';
+    return {
+      addr, setAddr: e => this.setState({ addr: e.target.value }),
+      findAddr: e => this.findByAddress(e), useMyLocation: () => this.useMyLocation(),
+      clearLoc: () => this.setState({ user: null, nStatus: 'idle', nMsg: '' }),
+      seeAll: () => this.scrollStores(),
+      nStatusShow: text ? 'block' : 'none', nStatusText: text, nStatusColor: nStatus === 'error' ? '#b3261e' : '#4a4a4a',
+      nearestShow: near.length ? 'block' : 'none',
+      nearest: near.map((s, i) => ({ ...s, rank: i === 0 ? 'Closest to you' : '#' + (i + 1), km: this.fmtKm(s.dist),
+        directions: 'https://www.google.com/maps/dir/?api=1&origin=' + user.lat + ',' + user.lng + '&destination=' + encodeURIComponent(this.storeQuery(s.name, s.suburb)),
+        bd: i === 0 ? '#8a6a2f' : '#e8e8e8', rankBg: i === 0 ? '#8a6a2f' : '#1f1f1f' }))
+    };
+  }
+
   logoFor(n) { return this.logos[n] || this.logos[n.split(' ')[0] + ' ' + n.split(' ')[1]] || ''; }
   scrollStores() { const el = document.getElementById('stores'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 56, behavior: 'smooth' }); }
   renderVals() {
     const { cat, query, del, sub, slide } = this.state;
     const q = query.trim().toLowerCase();
     const all = this.stores.map(([name, suburb, c]) => {
-      const d = this.deliveryLinks[name]; const logo = this.logoFor(name);
+      const d = this.deliveryLinks[name]; const dist = this.distTo(name); const logo = this.logoFor(name);
       return { name, suburb, c, hasLogo: !!logo, logo,
-        maps: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(this.addresses[name] ? name + ', ' + this.addresses[name] + ' Australia' : name + ' ' + suburb + ' WA Australia'),
-        delivery: d || '#', badge: d ? 'flex' : 'none' };
+        maps: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(this.storeQuery(name, suburb)),
+        delivery: d || '#', badge: d ? 'flex' : 'none', dist, where: suburb + (dist != null ? ' · ≈' + this.fmtKm(dist) + ' km away' : '') };
     });
     const match = s => (!q || (s.name + ' ' + s.suburb).toLowerCase().includes(q)) && (!del || s.badge === 'flex');
     const f = all.filter(s => (cat === 'All' || s.c === cat) && match(s));
     const titles = ['Grocery Stores', 'Cafés', 'Catering'];
-    const groups = titles.map(t => { const items = f.filter(s => s.c === t); return { title: t, items, count: items.length }; }).filter(g => g.items.length);
+    const groups = titles.map(t => { const items = f.filter(s => s.c === t).sort((a, b) => this.state.user ? (a.dist == null ? 1e9 : a.dist) - (b.dist == null ? 1e9 : b.dist) : 0); return { title: t, items, count: items.length }; }).filter(g => g.items.length);
     const cats = ['All', ...titles].map(c => ({ label: c, n: all.filter(s => (c === 'All' || s.c === c) && match(s)).length,
       bg: cat === c ? '#1f1f1f' : '#fff', fg: cat === c ? '#fff' : '#1f1f1f', bd: cat === c ? '#1f1f1f' : '#d9d9d9', pick: () => this.setState({ cat: c }) }));
     const quick = ['Perth', 'Butler', 'Malaga', 'Kalamunda'].map(l => ({ label: l, pick: () => { this.setState({ query: l, cat: 'All', del: false }); this.scrollStores(); } }));
     const uniq = [...new Set(all.map(s => s.logo).filter(Boolean))];
     const sep = !q && cat === 'All' && !del ? '' : ' matching your filters';
     return {
-      total: all.length, quick, cats, groups, query,
+      total: all.length, quick, cats, groups, query, ...this.finderVals(all),
       marquee: [...uniq, ...uniq],
       resultsText: f.length + (f.length === 1 ? ' place' : ' places') + sep,
       emptyShow: f.length ? 'none' : 'block',
