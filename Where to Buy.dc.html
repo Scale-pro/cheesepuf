@@ -21,15 +21,6 @@
 <div style="align-self:flex-start;display:flex;align-items:center;gap:8px;background:#f5f5f4;border:1px solid #ececec;padding:7px 14px;border-radius:999px;font-size:14px;font-weight:600"><span style="width:8px;height:8px;border-radius:50%;background:#3aa76d"></span>{{ total }} places across Perth stock us</div>
 <h1 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(40px,6vw,76px);line-height:.98;letter-spacing:-.03em;margin:0">Find Cheese Puff King <span style="color:#8a6a2f">near you.</span></h1>
 <p class="cpk-hero-p" style="font-size:19px;line-height:1.55;margin:0;max-width:26em;font-size:21px;color:#4a4a4a;text-wrap:pretty">Golden and crispy on the outside, soft and cheesy on the inside, with delicious gourmet fillings.</p>
-<div class="cpk-search" style="display:flex;gap:8px;background:#fff;border:1.5px solid #d9d9d9;border-radius:999px;padding:6px;max-width:520px;box-shadow:0 6px 24px rgba(0,0,0,.06)">
-<input value="{{ query }}" onInput="{{ setQuery }}" placeholder="Search suburb or store…" style="flex:1;min-width:0;border:none;outline:none;padding:0 16px;font:500 16px 'Manrope',sans-serif;background:transparent"></input>
-<button onClick="{{ goStores }}" style="background:#8a6a2f;color:#fff;border:none;padding:14px 24px;border-radius:999px;font:700 16px 'Manrope',sans-serif;cursor:pointer" style-hover="background:#5c4519">Find stores</button>
-</div>
-<div class="cpk-quick" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-<span style="font-size:14px;color:#777">Popular:</span>
-<sc-for list="{{ quick }}" as="q" hint-placeholder-count="4"><button onClick="{{ q.pick }}" style="border:1px solid #e0e0e0;background:#fff;padding:7px 14px;border-radius:999px;font:600 14px 'Manrope',sans-serif;cursor:pointer;color:#1f1f1f" style-hover="background:#f5f5f4">{{ q.label }}</button></sc-for>
-<button onClick="{{ pickDelivery }}" style="border:1px solid #1f1f1f;background:#fff;padding:7px 14px;border-radius:999px;font:700 14px 'Manrope',sans-serif;cursor:pointer;color:#1f1f1f" style-hover="background:#1f1f1f;color:#fff">🛵 Delivery available</button>
-</div>
 </div>
 <div style="flex:1 1 340px;min-width:0;display:flex;justify-content:center"><div class="cpk-hero-img" style="position:relative;width:100%;max-width:460px;aspect-ratio:4/5;border-radius:28px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.18)"><img src="uploads/WhatsApp%20Image%202026-10-19%20at%2016.47.59.jpeg" alt="Stacked cheese puffs cut open to show gourmet fillings" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%"></img></div></div>
 </section>
@@ -42,7 +33,7 @@
 <form onSubmit="{{ findAddr }}" style="display:flex;gap:10px;flex-wrap:wrap;align-items:stretch">
 <input value="{{ addr }}" onInput="{{ setAddr }}" placeholder="Your address or suburb, e.g. 10 Hay St, Perth" autocomplete="street-address" style="flex:1 1 280px;min-width:0;border:1.5px solid #d9d9d9;border-radius:999px;padding:15px 20px;font:500 16px 'Manrope',sans-serif;outline:none;background:#fff"></input>
 <button type="submit" style="background:#8a6a2f;color:#fff;border:none;padding:15px 26px;border-radius:999px;font:700 16px 'Manrope',sans-serif;cursor:pointer" style-hover="background:#5c4519">Find nearest</button>
-<button type="button" onClick="{{ useMyLocation }}" style="background:#fff;color:#1f1f1f;border:1.5px solid #1f1f1f;padding:14px 22px;border-radius:999px;font:700 15px 'Manrope',sans-serif;cursor:pointer" style-hover="background:#1f1f1f;color:#fff">📍 Use my location</button>
+<button type="button" onClick="{{ useMyLocationBtn }}" style="background:#fff;color:#1f1f1f;border:1.5px solid #1f1f1f;padding:14px 22px;border-radius:999px;font:700 15px 'Manrope',sans-serif;cursor:pointer" style-hover="background:#1f1f1f;color:#fff">📍 Use my location</button>
 </form>
 <div style="display:{{ nStatusShow }};font-weight:600;font-size:16px;color:{{ nStatusColor }}">{{ nStatusText }}</div>
 <div style="display:{{ nearestShow }}">
@@ -208,12 +199,15 @@ class Component extends DCLogic {
         : "We couldn't find that address. Try the street and suburb, e.g. \"10 Hay St, Perth\", or just your suburb." });
     });
   }
-  useMyLocation() {
-    if (!navigator.geolocation) { this.setState({ nStatus: 'error', nMsg: "Your browser can't share its location. Please type your address instead." }); return; }
-    this.setState({ nStatus: 'loading', nMsg: '' });
+  componentDidMount() { this.useMyLocation(true); }
+  // silent = automatic request on page load: ask for permission, but stay quiet if the visitor declines or ignores it.
+  useMyLocation(silent) {
+    const fail = msg => { if (!silent) this.setState({ nStatus: 'error', nMsg: msg }); };
+    if (!navigator.geolocation) { fail("Your browser can't share its location. Please type your address instead."); return; }
+    if (!silent) this.setState({ nStatus: 'loading', nMsg: '' });
     navigator.geolocation.getCurrentPosition(
       p => this.setState({ user: { lat: p.coords.latitude, lng: p.coords.longitude, label: 'your location' }, nStatus: 'ok', nMsg: '' }),
-      () => this.setState({ nStatus: 'error', nMsg: "We couldn't get your location. Please allow location access or type your address instead." }),
+      () => fail("We couldn't get your location. Please allow location access or type your address instead."),
       { timeout: 10000, maximumAge: 60000 });
   }
   finderVals(all) {
@@ -224,7 +218,7 @@ class Component extends DCLogic {
       : near.length ? (far ? "That's outside Perth, but these are the closest stockists:" : 'Closest to ' + user.label + ':') : '';
     return {
       addr, setAddr: e => this.setState({ addr: e.target.value }),
-      findAddr: e => this.findByAddress(e), useMyLocation: () => this.useMyLocation(),
+      findAddr: e => this.findByAddress(e), useMyLocationBtn: () => this.useMyLocation(false),
       clearLoc: () => this.setState({ user: null, nStatus: 'idle', nMsg: '' }),
       seeAll: () => this.scrollStores(),
       nStatusShow: text ? 'block' : 'none', nStatusText: text, nStatusColor: nStatus === 'error' ? '#b3261e' : '#4a4a4a',
