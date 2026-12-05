@@ -33,7 +33,7 @@
 <form onSubmit="{{ findAddr }}" style="display:flex;gap:10px;flex-wrap:wrap;align-items:stretch">
 <input value="{{ addr }}" onInput="{{ setAddr }}" placeholder="Your address or suburb, e.g. 10 Hay St, Perth" autocomplete="street-address" style="flex:1 1 280px;min-width:0;border:1.5px solid #d9d9d9;border-radius:999px;padding:15px 20px;font:500 16px 'Manrope',sans-serif;outline:none;background:#fff"></input>
 <button type="submit" style="background:#8a6a2f;color:#fff;border:none;padding:15px 26px;border-radius:999px;font:700 16px 'Manrope',sans-serif;cursor:pointer" style-hover="background:#5c4519">Find nearest</button>
-<button type="button" onClick="{{ useMyLocationBtn }}" style="background:#fff;color:#1f1f1f;border:1.5px solid #1f1f1f;padding:14px 22px;border-radius:999px;font:700 15px 'Manrope',sans-serif;cursor:pointer" style-hover="background:#1f1f1f;color:#fff">📍 Use my location</button>
+<button type="button" onClick="{{ useMyLocationBtn }}" style="display:{{ locBtnShow }};background:#fff;color:#1f1f1f;border:1.5px solid #1f1f1f;padding:14px 22px;border-radius:999px;font:700 15px 'Manrope',sans-serif;cursor:pointer" style-hover="background:#1f1f1f;color:#fff">📍 Use my location</button>
 </form>
 <div style="display:{{ nStatusShow }};font-weight:600;font-size:16px;color:{{ nStatusColor }}">{{ nStatusText }}</div>
 <div style="display:{{ nearestShow }}">
@@ -199,10 +199,15 @@ class Component extends DCLogic {
         : "We couldn't find that address. Try the street and suburb, e.g. \"10 Hay St, Perth\", or just your suburb." });
     });
   }
-  componentDidMount() { this.useMyLocation(true); }
+  // True when the page is inside another site's iframe that doesn't grant the geolocation permission (browser then refuses to even ask).
+  locBlocked() {
+    try { const pp = document.permissionsPolicy || document.featurePolicy; return !!(pp && pp.allowsFeature && !pp.allowsFeature('geolocation')); } catch (e) { return false; }
+  }
+  componentDidMount() { if (!this.locBlocked()) this.useMyLocation(true); }
   // silent = automatic request on page load: ask for permission, but stay quiet if the visitor declines or ignores it.
   useMyLocation(silent) {
     const fail = msg => { if (!silent) this.setState({ nStatus: 'error', nMsg: msg }); };
+    if (this.locBlocked()) { fail("Location sharing is turned off while this page is embedded in another site. Please type your address above."); return; }
     if (!navigator.geolocation) { fail("Your browser can't share its location. Please type your address instead."); return; }
     if (!silent) this.setState({ nStatus: 'loading', nMsg: '' });
     navigator.geolocation.getCurrentPosition(
@@ -221,6 +226,7 @@ class Component extends DCLogic {
       findAddr: e => this.findByAddress(e), useMyLocationBtn: () => this.useMyLocation(false),
       clearLoc: () => this.setState({ user: null, nStatus: 'idle', nMsg: '' }),
       seeAll: () => this.scrollStores(),
+      locBtnShow: this.locBlocked() ? 'none' : 'inline-block',
       nStatusShow: text ? 'block' : 'none', nStatusText: text, nStatusColor: nStatus === 'error' ? '#b3261e' : '#4a4a4a',
       nearestShow: near.length ? 'block' : 'none',
       nearest: near.map((s, i) => ({ ...s, rank: i === 0 ? 'Closest to you' : '#' + (i + 1), km: this.fmtKm(s.dist),
