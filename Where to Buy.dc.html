@@ -103,6 +103,8 @@ class Component extends DCLogic {
     ['Celtic Bistro','Perth','Catering'],['Uai Mate','Perth','Catering']
   ];
   logos = {"Farmer Jack's":"uploads/pasted-1792434577323-0.png","IGA Nollamara":"uploads/pasted-1792434513578-0.png","Naturally Fresh IGA Sackville":"uploads/pasted-1792434523783-0.png","IGA Kalamunda":"uploads/pasted-1792434528069-0.png","IGA Tucker Fresh Piara Waters":"uploads/pasted-1792434535225-0.png","Old Bridge Cellars Como":"uploads/pasted-1792434544496-0.png","Old Bridge Cellars North Fremantle":"uploads/pasted-1792434544496-0.png","Free Foods":"uploads/pasted-1792434552046-0.png","Foodies IGA The Downs":"uploads/pasted-1792434566790-0.png","Foodies Market IGA Alkimos":"uploads/pasted-1792434572302-0.png","Mug Acai Malaga Market":"uploads/pasted-1792434582492-0.png","Canteen 1905":"uploads/pasted-1792434589531-0.png","Celtic Bistro":"uploads/pasted-1792434594463-0.png","IGA Rivervale":"uploads/iga-rivervale.png","Uai Mate":"uploads/pasted-1792434601387-0.png"};
+  // Exact street addresses (verified via public listings); stores not listed fall back to name + suburb.
+  addresses = {"IGA Nollamara":"63 Nollamara Avenue, Nollamara WA 6061","IGA Kalamunda":"12 Canning Road, Kalamunda WA 6076","IGA Tucker Fresh Piara Waters":"12 Erade Drive, Piara Waters WA 6112","Old Bridge Cellars Como":"461 Canning Highway, Como WA 6152","Old Bridge Cellars North Fremantle":"221 Queen Victoria Street, North Fremantle WA 6159","Foodies IGA The Downs":"11 Bournemouth Crescent, Wembley Downs WA 6019","Foodies Market IGA Alkimos":"The Gateway, Graceful Boulevard, Alkimos WA 6038","Canteen 1905":"832 Wellington Street, West Perth WA 6005","Celtic Bistro":"48 Ord Street, West Perth WA 6005"};
   // Delivery URLs by store name; unlisted stores show no delivery button.
   deliveryLinks = { "Mug Acai Malaga Market": '#', 'Canteen 1905': '#', 'Uai Mate': '#', 'Celtic Bistro': '#' };
   
@@ -114,7 +116,7 @@ class Component extends DCLogic {
     const all = this.stores.map(([name, suburb, c]) => {
       const d = this.deliveryLinks[name]; const logo = this.logoFor(name);
       return { name, suburb, c, hasLogo: !!logo, logo,
-        maps: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(name + ' ' + suburb + ' WA Australia'),
+        maps: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(this.addresses[name] ? name + ', ' + this.addresses[name] + ' Australia' : name + ' ' + suburb + ' WA Australia'),
         delivery: d || '#', badge: d ? 'flex' : 'none' };
     });
     const match = s => (!q || (s.name + ' ' + s.suburb).toLowerCase().includes(q)) && (!del || s.badge === 'flex');
