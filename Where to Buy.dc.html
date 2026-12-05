@@ -116,13 +116,13 @@ fbq('track', 'PageView');
 <div class="cpk-ctas" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px"><a href="mailto:info@cheesepuffking.com.au?subject=Stockist%20enquiry" style="background:#8a6a2f;color:#fff;padding:16px 28px;border-radius:999px;font-weight:700;font-size:17px" style-hover="background:#5c4519;color:#fff">Become a stockist</a><a href="tel:+61461302014" style="border:2px solid #1f1f1f;color:#1f1f1f;padding:14px 26px;border-radius:999px;font-weight:700;font-size:17px" style-hover="background:#1f1f1f;color:#fff">Call us</a></div>
 </div>
 <div style="flex:1 1 300px;display:flex;flex-direction:column;gap:12px;min-width:0">
-<sc-for list="{{ steps }}" as="st" hint-placeholder-count="3"><div style="display:flex;gap:16px;align-items:center;background:#fff;border-radius:18px;padding:18px 20px"><div style="flex:none;width:40px;height:40px;border-radius:50%;background:#1f1f1f;color:#fff;display:flex;align-items:center;justify-content:center;font:800 17px 'Bricolage Grotesque',sans-serif">{{ st.n }}</div><div><div style="font-weight:700;font-size:17px">{{ st.t }}</div><div style="color:#666;font-size:15px;margin-top:2px">{{ st.d }}</div></div></div></sc-for>
+<sc-for list="{{ steps }}" as="st" hint-placeholder-count="4"><div style="display:flex;gap:16px;align-items:flex-start;background:#fff;border-radius:18px;padding:18px 20px"><div style="flex:none;width:40px;height:40px;border-radius:50%;background:#1f1f1f;color:#fff;display:flex;align-items:center;justify-content:center;font:800 17px 'Bricolage Grotesque',sans-serif">{{ st.n }}</div><div style="min-width:0"><div style="font-weight:700;font-size:17px">{{ st.t }}</div><div style="color:#666;font-size:15px;line-height:1.45;margin-top:2px">{{ st.d }}</div><div style="display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px"><sc-for list="{{ st.links }}" as="lk" hint-placeholder-count="2"><a href="{{ lk.href }}" style="font-weight:700;font-size:15px;color:#8a6a2f;word-break:break-all">{{ lk.text }}</a></sc-for></div></div></div></sc-for>
 </div></div></section>
 
 <footer class="cpk-footer" style="border-top:1px solid #ececec;padding:36px 5vw;display:flex;flex-wrap:wrap;gap:28px;justify-content:space-between;align-items:center">
 <div style="max-width:380px"><div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:22px;margin-bottom:6px">Stay in the loop</div><div style="line-height:1.5;color:#666">Hear first when new stores stock Cheese Puff King.</div></div>
 <form class="cpk-form" onSubmit="{{ subscribe }}" style="display:flex;gap:8px;flex-wrap:wrap"><input type="email" required placeholder="Your email" style="padding:14px 18px;border-radius:999px;border:1.5px solid #d6d6d6;font:500 16px 'Manrope',sans-serif;min-width:220px"></input><button style="background:#1f1f1f;color:#fff;border:none;padding:14px 26px;border-radius:999px;font:700 16px 'Manrope',sans-serif;cursor:pointer">{{ subLabel }}</button></form>
-<div class="cpk-contact" style="width:100%;font-size:14px;color:#8a8a8a"><span>Perth, Australia</span><a href="mailto:info@cheesepuffking.com.au" style="color:inherit">info@cheesepuffking.com.au</a><a href="tel:+61461302014" style="color:inherit">+61 461 302 014</a></div>
+<div class="cpk-contact" style="width:100%;font-size:14px;color:#8a8a8a;display:flex;flex-wrap:wrap;gap:6px 18px"><span>Perth, Australia</span><a href="mailto:info@cheesepuffking.com.au" style="color:inherit">info@cheesepuffking.com.au</a><a href="tel:+61461302014" style="color:inherit">+61 461 302 014</a></div>
 </footer>
 </div>
 </x-dc>
@@ -281,9 +281,11 @@ class Component extends DCLogic {
       go0: () => this.setState({ slide: 0 }), go1: () => this.setState({ slide: 1 }),
       delBg: del ? '#1f1f1f' : '#fff', delFg: del ? '#fff' : '#1f1f1f', delBd: del ? '#1f1f1f' : '#d9d9d9',
       steps: [
-        { n: '1', t: 'Send us a message', d: 'Tell us about your store, café or catering business.' },
-        { n: '2', t: 'We supply your puffs', d: 'Frozen, easy to heat and serve.' },
-        { n: '3', t: 'Customers find you here', d: 'You get a card with directions and delivery.' }
+        { n: '1', t: 'Get in touch', d: 'Email or call us with your store, café or catering name, your suburb and roughly how many puffs you would like to start with.',
+          links: [{ href: 'mailto:info@cheesepuffking.com.au?subject=Stockist%20enquiry', text: 'info@cheesepuffking.com.au' }, { href: 'tel:+61461302014', text: '+61 461 302 014' }] },
+        { n: '2', t: 'We supply your puffs', d: 'We get you set up and supply your Cheese Puff King puffs, frozen and ready to heat and serve.', links: [] },
+        { n: '3', t: 'Sell and resell with care', d: 'Keep them frozen until needed, heat to order and serve warm, golden and crispy outside, soft and cheesy inside.', links: [] },
+        { n: '4', t: 'Customers find you here', d: 'Your shop gets a card on this page with directions and, if you offer it, a delivery link.', links: [] }
       ],
       setQuery: e => this.setState({ query: e.target.value }),
       goStores: () => this.scrollStores(),
